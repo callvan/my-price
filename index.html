@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+ 
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>김국일 콜밴 전국 견적 조회기</title>
+  <style>
+    /* =========================================================
+       Design Tokens: Calm Executive Navy, Warm Bronze & Forest Green
+       (Zero bright red or bright yellow)
+    ========================================================= */
+    :root {
+      --navy: #162233;
+      --navy-soft: #24344c;
+      --navy-tint: #eef2f7;
+      --bronze: #96774d;
+      --bronze-dark: #7a5f3b;
+      --bronze-light: #f4efe8;
+      --bronze-border: #dfd3c3;
+      --forest: #2a6b4f;
+      --forest-bg: #ebf4f0;
+      --forest-border: #c5dfd3;
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #5c6675;
+      --subtle: #8b95a5;
+      --border: #e5e8ee;
+      --shadow-sm: 0 2px 8px rgba(22, 34, 51, 0.05);
+      --shadow-md: 0 8px 24px rgba(22, 34, 51, 0.09);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* =========================================================
+       Top Header
+    ========================================================= */
+    header {
+      background: var(--navy);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(22, 34, 51, 0.16);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 0;
+    }
+
+    .brand-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title span {
+      color: #d8c2a3;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: #c8d3e3;
+      margin-top: 2px;
+    }
+
+    .header-badge {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e6d6be;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       Bottom Navigation (Mobile-First)
+    ========================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 45;
+      box-shadow: 0 -4px 16px rgba(22, 34, 51, 0.06);
+    }
+
+    .bottom-nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    .nav-btn.active {
+      color: var(--navy);
+      background: var(--navy-tint);
+    }
+
+    .nav-btn.active svg {
+      stroke: var(--bronze-dark);
+    }
+
+    /* =========================================================
+       Tab Panels
+    ========================================================= */
+    .tab-panel {
+      display: none;
+      padding-top: 14px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* =========================================================
+       Sticky Search & Filter Bar (Tab 1)
+    ========================================================= */
+    .sticky-controls {
+      position: sticky;
+      top: 62px;
+      z-index: 30;
+      background: var(--bg);
+      padding: 8px 0 10px;
+      margin: -8px 0 10px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--subtle);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 44px 0 42px;
+      border: 2px solid var(--navy);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--navy);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input::placeholder {
+      color: var(--subtle);
+      font-weight: 500;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--navy-tint);
+      color: var(--navy);
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .pill-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .pill-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .filter-pill.homepage-pill.active {
+      background: var(--forest);
+      border-color: var(--forest);
+    }
+
+    /* =========================================================
+       Region Cards Grid (Tab 1)
+    ========================================================= */
+    .list-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .region-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.14s ease, transform 0.12s ease;
+    }
+
+    .region-card:hover {
+      border-color: var(--navy-soft);
+      transform: translateY(-1px);
+    }
+
+    .region-card:active {
+      transform: scale(0.99);
+    }
+
+    .rc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .rc-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .rc-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .rc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-hp {
+      background: var(--forest-bg);
+      color: var(--forest);
+      border: 1px solid var(--forest-border);
+    }
+
+    .badge-nat {
+      background: var(--bronze-light);
+      color: var(--bronze-dark);
+      border: 1px solid var(--bronze-border);
+    }
+
+    .badge-edit {
+      background: var(--navy-tint);
+      color: var(--navy);
+      border: 1px solid #d4dde9;
+    }
+
+    .rc-price-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .rc-price {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .rc-star {
+      font-size: 0.85rem;
+      color: var(--bronze);
+      margin-left: 3px;
+    }
+
+    .rc-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .rc-spec-tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .rc-keywords {
+      font-size: 0.76rem;
+      color: var(--subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* =========================================================
+       Common UI Controls
+    ========================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 12px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.14s ease;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .chip-bronze.active {
+      background: var(--bronze);
+      border-color: var(--bronze);
+      color: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-bronze {
+      background: var(--bronze);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--navy);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .text-input, .num-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .text-input:focus, .num-input:focus {
+      border-color: var(--navy);
+      background: var(--surface);
+    }
+
+    /* =========================================================
+       Quote Drawer / Modal (Tab 1 Detail)
+    ========================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 34, 51, 0.58);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px 24px;
+      box-shadow: 0 -10px 40px rgba(22, 34, 51, 0.25);
+    }
+
+    .drawer-handle {
+      width: 40px;
+      height: 4px;
+      background: #d5dce6;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .icon-btn.starred {
+      background: var(--bronze-light);
+      border-color: var(--bronze);
+      color: var(--bronze-dark);
+    }
+
+    /* Inline Base Price Edit Row */
+    .edit-price-box {
+      display: none;
+      background: var(--navy-tint);
+      border: 1px solid #d4dde9;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .edit-price-box.open {
+      display: block;
+    }
+
+    .edit-price-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Primary Driver Answer Box */
+    .answer-box {
+      background: linear-gradient(145deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .answer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .answer-label {
+      font-size: 0.78rem;
+      color: #d8c2a3;
+      font-weight: 700;
+    }
+
+    .answer-price {
+      font-size: 2.05rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .nudge-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nudge-btn {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .nudge-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .answer-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.86);
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .answer-note {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #e6d6be;
+    }
+
+    .drawer-section {
+      margin-bottom: 13px;
+    }
+
+    .drawer-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* Driver Profit Box */
+    .profit-card {
+      background: var(--forest-bg);
+      border: 1px solid var(--forest-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      color: var(--forest);
+    }
+
+    .profit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .profit-sub {
+      font-size: 0.79rem;
+      color: #365c4b;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+
+    /* =========================================================
+       Tab 2: Calculator Layout
+    ========================================================= */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .field-block {
+      margin-bottom: 14px;
+    }
+
+    .field-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tier-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      text-align: center;
+      background: var(--surface);
+      transition: all 0.14s ease;
+    }
+
+    .tier-card.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .tier-card.std-hint:not(.active) {
+      background: var(--bronze-light);
+      border-color: var(--bronze-border);
+    }
+
+    .tier-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .tier-card.active .tier-name {
+      color: #d8c2a3;
+    }
+
+    .tier-price {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .tier-card.active .tier-price {
+      color: #ffffff;
+    }
+
+    .tier-sub {
+      font-size: 0.7rem;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    .tier-card.active .tier-sub {
+      color: rgba(255, 255, 255, 0.76);
+    }
+
+    .compare-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 14px;
+    }
+
+    .compare-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .compare-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    .compare-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .compare-item:hover {
+      border-color: var(--forest);
+    }
+
+    /* =========================================================
+       Tab 3: Settings & Overrides
+    ========================================================= */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--bronze);
+    }
+
+    .override-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .override-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+
+    /* =========================================================
+       Toast Notification
+    ========================================================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--navy);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(22, 34, 51, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: calc(100vw - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       Responsive
+    ========================================================= */
+    @media (min-width: 720px) {
+      .drawer-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .drawer {
+        border-radius: 20px;
+      }
+      .drawer-handle {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .region-grid, .calc-grid, .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container header-inner">
+      <div>
+        <div class="brand-title">김국일 콜밴 <span>전국 견적 조회기</span></div>
+        <div class="brand-sub">김해국제공항 출발/도착 · 스타리아 8인승 특장 롱바디</div>
+      </div>
+      <span class="header-badge" id="totalRegionBadge">전국 80+ 권역</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =======================================================
+         TAB 1: 전국 지역 조회
+    ======================================================== -->
+    <section id="tab-lookup" class="tab-panel active">
+      <div class="sticky-controls">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="전국 지명·동·산단·역 검색 (예: 율하, 삼성중공업, 여수, 판교, 인천공항)" autocomplete="off">
+          <button type="button" id="searchClearBtn" class="search-clear" aria-label="검색어 지우기">✕</button>
+        </div>
+        <div class="pill-scroll" id="filterPills"></div>
+      </div>
+
+      <div class="list-meta-bar">
+        <span id="resultCountText">조회 결과 0개</span>
+        <span>지역 카드를 누르면 즉시 견적·문자복사</span>
+      </div>
+
+      <div class="region-grid" id="regionGrid"></div>
+    </section>
+
+    <!-- =======================================================
+         TAB 2: 거리·톨비 계산기
+    ======================================================== -->
+    <section id="tab-calc" class="tab-panel">
+      <div class="calc-grid">
+        <!-- Left: Inputs -->
+        <div class="card">
+          <div class="card-title">전국 임의 구간 거리·톨비 계산기</div>
+          <div class="card-sub">홈피 정액표 단가 곡선 기준 자동 산출 (1만원 단위 반올림)</div>
+
+          <div class="field-block">
+            <div class="field-label-row">
+              <label class="field-label" for="calcMemoRoute">출발지 / 도착지 메모 (문자 복사 반영)</label>
+            </div>
+            <input type="text" id="calcMemoRoute" class="text-input" placeholder="예: 김해공항 ↔ 남해 독일마을 / 부산 ↔ 서울">
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row">
+              <label class="field-label" for="calcKm">편도 거리 (km)</label>
+              <span style="font-size:0.78rem; color:var(--muted);">빠른 선택</span>
+            </div>
+            <input type="number" id="calcKm" class="num-input" value="100" min="1" max="700" inputmode="numeric" style="margin-bottom:8px;">
+            <div class="chip-row" id="calcKmPresets">
+              <button type="button" class="chip" data-km="30">30km</button>
+              <button type="button" class="chip" data-km="50">50km</button>
+              <button type="button" class="chip" data-km="100">100km</button>
+              <button type="button" class="chip" data-km="150">150km</button>
+              <button type="button" class="chip" data-km="200">200km</button>
+              <button type="button" class="chip" data-km="300">300km</button>
+              <button type="button" class="chip" data-km="400">400km</button>
+            </div>
+          </div>
+
+          <div class="field-block" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <div class="field-label-row">
+                <label class="field-label" for="calcMin">편도 소요시간 (분)</label>
+              </div>
+              <input type="number" id="calcMin" class="num-input" value="85" min="5" max="600" inputmode="numeric">
+            </div>
+            <div>
+              <div class="field-label-row">
+                <label class="field-label" for="calcToll">편도 통행료 (원)</label>
+              </div>
+              <input type="number" id="calcToll" class="num-input" value="6000" min="0" max="100000" step="100" inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row"><span class="field-label">운행 방식</span></div>
+            <div class="chip-row" id="calcTripChips">
+              <button type="button" class="chip chip-bronze active" data-val="oneway">편도 (공차 회송 기준)</button>
+              <button type="button" class="chip chip-bronze" data-val="roundtrip">왕복 (손님 동반 왕복)</button>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row"><span class="field-label">심야·새벽 할증</span></div>
+            <div class="chip-row" id="calcNightChips">
+              <button type="button" class="chip active" data-val="0">없음</button>
+              <button type="button" class="chip" data-val="10000">+1만</button>
+              <button type="button" class="chip" data-val="20000">+2만</button>
+              <button type="button" class="chip" data-val="30000">+3만</button>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row"><span class="field-label">경유지 추가</span></div>
+            <div class="chip-row" id="calcStopChips">
+              <button type="button" class="chip active" data-val="0">없음</button>
+              <button type="button" class="chip" data-val="10000">+1만</button>
+              <button type="button" class="chip" data-val="20000">+2만</button>
+              <button type="button" class="chip" data-val="30000">+3만</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Output -->
+        <div class="card">
+          <div class="card-title">추천 정액 요금 (3단계 선택)</div>
+          <div class="card-sub">원하는 단가 카드를 눌러 문자 복사에 바로 반영</div>
+
+          <div class="tier-grid" id="calcTierGrid">
+            <button type="button" class="tier-card" data-tier="discount">
+              <div class="tier-name">단골·경쟁가</div>
+              <div class="tier-price" id="tierDiscountPrice">140,000원</div>
+              <div class="tier-sub">표준 -10%</div>
+            </button>
+            <button type="button" class="tier-card std-hint active" data-tier="standard">
+              <div class="tier-name">표준 추천가</div>
+              <div class="tier-price" id="tierStandardPrice">150,000원</div>
+              <div class="tier-sub">홈피 단가 기준</div>
+            </button>
+            <button type="button" class="tier-card" data-tier="peak">
+              <div class="tier-name">성수기·심야가</div>
+              <div class="tier-price" id="tierPeakPrice">170,000원</div>
+              <div class="tier-sub">표준 +10%</div>
+            </button>
+          </div>
+
+          <div class="profit-card" id="calcProfitCard"></div>
+
+          <button type="button" class="btn btn-bronze" id="calcCopyBtn" style="width:100%;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            선택 요금으로 견적 문자 복사
+          </button>
+
+          <div class="compare-box">
+            <div class="compare-title">비슷한 거리 홈피 공식정액 비교 (클릭 시 상세)</div>
+            <div id="calcCompareList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 3: 설정·단가표
+    ======================================================== -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-title">유류비 · 연비 · 장거리 기준 단가 설정</div>
+        <div class="card-sub">이 기기 브라우저에 자동 저장되어 순수익 및 계산기에 즉시 반영됩니다.</div>
+
+        <div class="settings-grid">
+          <div>
+            <label class="setting-label" for="setFuelPrice">경유/유류 단가 (원/L)</label>
+            <input type="number" id="setFuelPrice" class="num-input" step="50">
+          </div>
+          <div>
+            <label class="setting-label" for="setFuelEconomy">평균 연비 (km/L)</label>
+            <input type="number" id="setFuelEconomy" class="num-input" step="0.5">
+          </div>
+          <div>
+            <label class="setting-label" for="setLongRate">장거리 기준 단가 (원/km)</label>
+            <input type="number" id="setLongRate" class="num-input" step="50">
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="setIncludeTag">
+          문자 복사 시 하단에 #콜밴예약안내 태그 포함
+        </label>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" id="resetSettingsBtn">설정 기본값 복원</button>
+          <button type="button" class="btn btn-primary btn-sm" id="saveSettingsBtn">설정 저장</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <div class="card-title" style="margin-bottom:2px;">기사님 직접 수정한 지역 기본가</div>
+            <div class="card-sub" style="margin-bottom:0;">지역 상세에서 수정한 기본가 목록입니다.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="resetAllOverridesBtn">전체 기본값 초기화</button>
+        </div>
+        <div class="override-list" id="overrideList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       Bottom Navigation
+  ========================================================== -->
+  <nav class="bottom-nav" aria-label="하단 탭 메뉴">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="lookup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        전국 지역 조회
+      </button>
+      <button type="button" class="nav-btn" data-tab="calc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+        거리·톨비 계산기
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        설정·단가표
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       Interactive Quote Drawer / Modal
+  ========================================================== -->
+  <div class="drawer-backdrop" id="quoteDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div class="drawer-handle"></div>
+
+      <div class="drawer-head">
+        <div>
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;" id="drawerBadges"></div>
+          <h2 class="drawer-title" id="drawerTitle">김해·장유 ↔ 김해공항</h2>
+        </div>
+        <div class="drawer-head-actions">
+          <button type="button" class="icon-btn" id="drawerStarBtn" aria-label="즐겨찾기">★</button>
+          <button type="button" class="btn btn-outline btn-sm" id="drawerEditPriceBtn">기본가 수정</button>
+          <button type="button" class="icon-btn" id="drawerCloseBtn" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <!-- Inline Base Price Edit -->
+      <div class="edit-price-box" id="editPriceBox">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--navy);">이 지역의 편도 기본가 직접 수정 (원)</div>
+        <div class="edit-price-row">
+          <input type="number" id="editPriceInput" class="num-input" step="5000" inputmode="numeric">
+          <button type="button" class="btn btn-primary btn-sm" id="saveEditPriceBtn" style="white-space:nowrap;">저장</button>
+          <button type="button" class="btn btn-outline btn-sm" id="resetEditPriceBtn" style="white-space:nowrap;">원래대로</button>
+        </div>
+      </div>
+
+      <!-- Primary Driver Answer Box -->
+      <div class="answer-box">
+        <div class="answer-top">
+          <div>
+            <div class="answer-label" id="drawerPriceLabel">즉시 안내 최종 정액가 (편도)</div>
+            <div class="answer-price" id="drawerFinalPrice">50,000원</div>
+          </div>
+          <div class="nudge-group">
+            <button type="button" class="nudge-btn" id="nudgeMinusBtn">-1만</button>
+            <button type="button" class="nudge-btn" id="nudgePlusBtn">+1만</button>
+          </div>
+        </div>
+        <div class="answer-specs" id="drawerSpecs"></div>
+        <div class="answer-note" id="drawerNote"></div>
+      </div>
+
+      <!-- Instant Option Toggles -->
+      <div class="drawer-section">
+        <div class="drawer-label">심야·새벽 할증</div>
+        <div class="chip-row" id="drNightChips">
+          <button type="button" class="chip active" data-val="0">없음</button>
+          <button type="button" class="chip" data-val="10000">+1만</button>
+          <button type="button" class="chip" data-val="20000">+2만</button>
+          <button type="button" class="chip" data-val="30000">+3만</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">경유지 추가</div>
+        <div class="chip-row" id="drStopChips">
+          <button type="button" class="chip active" data-val="0">없음</button>
+          <button type="button" class="chip" data-val="10000">+1만</button>
+          <button type="button" class="chip" data-val="20000">+2만</button>
+          <button type="button" class="chip" data-val="30000">+3만</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">운행 유형</div>
+        <div class="chip-row" id="drTripChips">
+          <button type="button" class="chip chip-bronze active" data-val="oneway">편도</button>
+          <button type="button" class="chip chip-bronze" data-val="rt_disc">왕복 (5% 할인)</button>
+          <button type="button" class="chip chip-bronze" data-val="rt_full">왕복 (정가 ×2)</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">부가세 (세금계산서·법인카드)</div>
+        <div class="chip-row" id="drVatChips">
+          <button type="button" class="chip active" data-val="incl">부가세 포함</button>
+          <button type="button" class="chip" data-val="excl">VAT 10% 별도</button>
+        </div>
+      </div>
+
+      <!-- Driver-Only Net Profit Breakdown -->
+      <div class="profit-card" id="drawerProfitCard"></div>
+
+      <!-- Copy SMS/KakaoTalk Button -->
+      <button type="button" class="btn btn-bronze" id="drawerCopyBtn" style="width:100%;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        손님 안내 견적 문자 복사 (카톡/SMS)
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. Complete Nationwide Dataset (80+ Cities/Districts)
+      ========================================================= */
+      const REGIONS = [
+        // [A. 홈피정액 23개 + 부산/김해/양산 세부 구역]
+        { id: 'gimhae-jangyu', regionGroup: '부산·김해·양산', name: '김해·장유', isHomepage: true, basePrice: 50000, distKm: 15, timeMin: '15~25분', tollOneWay: 0, keywords: ['장유동', '율하동', '관동동', '내외동', '삼계동', '구산동', '진영', '주촌', '김해시청'], note: '장유 차고지 인접 기본 정액 (진영읍은 +1~2만 보정)' },
+        { id: 'gimhae-sangdong', regionGroup: '부산·김해·양산', name: '김해 상동', isHomepage: true, basePrice: 90000, distKm: 28, timeMin: '25~35분', tollOneWay: 1000, keywords: ['상동면', '매리', '대감리', '여차리', '생림면', '한림면'], note: '상동면 공장·외곽 구간 정액' },
+        { id: 'busan-all', regionGroup: '부산·김해·양산', name: '부산 전지역', isHomepage: true, basePrice: 50000, distKm: 18, timeMin: '20~50분', tollOneWay: 1400, keywords: ['사상', '북구', '구포', '화명', '서면', '부산진구', '동래', '연산', '사하', '하단', '영도', '남포동', '광안리', '수영', '해운대', '센텀시티', '기장', '정관'], note: '서부산 기본 5만~ (해운대·기장은 아래 세부구역 참고)' },
+        { id: 'busan-center', regionGroup: '부산·김해·양산', name: '부산 서면·동래·남포', isHomepage: false, basePrice: 60000, distKm: 17, timeMin: '25~40분', tollOneWay: 1400, keywords: ['서면', '부산역', '남포동', '영도', '동래', '온천장', '사직', '연산동', '부산진구'], note: '부산 도심권 세부 참고가' },
+        { id: 'busan-haeundae', regionGroup: '부산·김해·양산', name: '부산 해운대·광안리·센텀', isHomepage: false, basePrice: 70000, distKm: 27, timeMin: '35~50분', tollOneWay: 2800, keywords: ['해운대', '마린시티', '센텀시티', '벡스코', '광안리', '달맞이', '송정', '수영구', '남구', '용호동'], note: '해운대·광안리 호텔 및 벡스코 세부 참고가' },
+        { id: 'busan-gijang', regionGroup: '부산·김해·양산', name: '부산 기장·정관·오시리아', isHomepage: false, basePrice: 90000, distKm: 38, timeMin: '45~60분', tollOneWay: 3500, keywords: ['기장읍', '오시리아', '아난티', '롯데월드', '일광', '정관신도시', '장안읍'], note: '아난티·오시리아·정관 세부 참고가' },
+        { id: 'busan-gangseo', regionGroup: '부산·김해·양산', name: '부산 강서구', isHomepage: true, basePrice: 70000, distKm: 15, timeMin: '15~25분', tollOneWay: 0, keywords: ['명지국제신도시', '명지오션시티', '에코델타시티', '녹산산업단지', '신호동', '지사동', '대저'], note: '명지·에코델타·녹산산단 직행' },
+        { id: 'busan-newport', regionGroup: '부산·김해·양산', name: '부산신항', isHomepage: true, basePrice: 80000, distKm: 24, timeMin: '25~35분', tollOneWay: 1400, keywords: ['부산신항만', '용원동', '가덕도', '웅동', '안골', '진해신항'], note: '신항만·선원·가덕도 구간' },
+        { id: 'yangsan', regionGroup: '부산·김해·양산', name: '양산', isHomepage: true, basePrice: 60000, distKm: 28, timeMin: '25~40분', tollOneWay: 1800, keywords: ['물금읍', '증산신도시', '사송신도시', '동면', '양산부산대병원', '중앙동', '석산'], note: '물금·증산·사송 기준 정액' },
+        { id: 'yangsan-ungsang', regionGroup: '부산·김해·양산', name: '양산 웅상·서창·덕계', isHomepage: false, basePrice: 80000, distKm: 42, timeMin: '40~55분', tollOneWay: 2500, keywords: ['웅상', '서창동', '덕계동', '평산동', '소주동', '통도사', '하북면'], note: '웅상·통도사 외곽 세부 참고가' },
+
+        // [경남권 - 홈피정액 + 추가]
+        { id: 'changwon', regionGroup: '경남', name: '창원·마산·진해', isHomepage: true, basePrice: 70000, distKm: 35, timeMin: '35~50분', tollOneWay: 2300, keywords: ['성산구', '상남동', '용호동', '의창구', '창원중앙역', '진해구', '석동', '마산회원구', '마산합포구', '합성동', '월영동', '현동'], note: '창원·마산·진해 중심권 기준' },
+        { id: 'miryang', regionGroup: '경남', name: '밀양', isHomepage: true, basePrice: 100000, distKm: 52, timeMin: '45~60분', tollOneWay: 3600, keywords: ['삼문동', '내이동', '밀양역', '부북면', '삼랑진', '표충사', '얼음골', '나노산단'], note: '중앙고속도로(대구부산선) 직행' },
+        { id: 'haman', regionGroup: '경남', name: '함안', isHomepage: true, basePrice: 120000, distKm: 58, timeMin: '45~60분', tollOneWay: 3500, keywords: ['가야읍', '군북면', '법수면', '대산면', '산인면', '함안산단'], note: '남해고속도로 함안·군북IC' },
+        { id: 'chilseo', regionGroup: '경남', name: '칠서', isHomepage: true, basePrice: 120000, distKm: 62, timeMin: '45~60분', tollOneWay: 3800, keywords: ['칠서면', '칠서일반산업단지', '칠원읍', '칠북면', '내서'], note: '칠서산단 기업 출장 다수' },
+        { id: 'changnyeong', regionGroup: '경남', name: '창녕', isHomepage: true, basePrice: 120000, distKm: 72, timeMin: '60~75분', tollOneWay: 4300, keywords: ['창녕읍', '남지읍', '부곡면', '부곡온천', '영산면', '우포늪', '대합산단'], note: '창녕읍·부곡온천·대합산단 기준' },
+        { id: 'uiryeong', regionGroup: '경남', name: '의령', isHomepage: true, basePrice: 130000, distKm: 78, timeMin: '60~75분', tollOneWay: 4000, keywords: ['의령읍', '부림면', '정곡면', '지정면', '용덕면'], note: '군북IC 경유 국도 진입' },
+        { id: 'geoje', regionGroup: '경남', name: '거제', isHomepage: true, basePrice: 150000, distKm: 68, timeMin: '60~80분', tollOneWay: 10000, keywords: ['고현동', '옥포동', '아주동', '상문동', '장평동', '삼성중공업', '한화오션', '대우조선', '지세포', '장승포', '소노캄', '벨버디어', '거가대교'], note: '거가대교 톨비 편도 10,000원 포함 정액' },
+        { id: 'jinju', regionGroup: '경남', name: '진주', isHomepage: true, basePrice: 150000, distKm: 95, timeMin: '70~90분', tollOneWay: 5400, keywords: ['충무공동', '진주혁신도시', '평거동', '초전동', '가좌동', '경상국립대', '정촌산단', '진주역', 'LH'], note: '혁신도시 공기업·경상국립대 출장 다수' },
+        { id: 'tongyeong', regionGroup: '경남', name: '통영', isHomepage: true, basePrice: 150000, distKm: 95, timeMin: '75~95분', tollOneWay: 5400, keywords: ['무전동', '죽림신도시', '도남동', '강구안', '스탠포드호텔', '금호리조트', '광도면', '용남면'], note: '통영 시내 및 도남관광단지 기준' },
+        { id: 'goseong-gn', regionGroup: '경남', name: '경남 고성', isHomepage: true, basePrice: 150000, distKm: 88, timeMin: '75~90분', tollOneWay: 4900, keywords: ['고성읍', '회화면', '배둔', '거류면', '동해면', '하이면', '고성조선'], note: '고성읍·배둔·조선특구 기준' },
+        { id: 'sacheon', regionGroup: '경남', name: '사천·삼천포', isHomepage: true, basePrice: 160000, distKm: 105, timeMin: '80~100분', tollOneWay: 5800, keywords: ['사천읍', '사남면', '우주항공청', 'KAI', '한국항공우주', '삼천포', '벌용동', '사천공항', '아르떼리조트'], note: '우주항공청·KAI 출장 다수' },
+        { id: 'namhae', regionGroup: '경남', name: '남해', isHomepage: false, basePrice: 190000, distKm: 132, timeMin: '105~125분', tollOneWay: 6800, keywords: ['남해읍', '독일마을', '사우스케이프', '아난티남해', '미조', '설천면', '상주은모래'], note: '남해 리조트·골프장 이동' },
+        { id: 'hadong', regionGroup: '경남', name: '하동', isHomepage: false, basePrice: 180000, distKm: 130, timeMin: '95~115분', tollOneWay: 6700, keywords: ['하동읍', '화개장터', '쌍계사', '진교면', '악양', '켄싱턴리조트'], note: '남해고속도로 진교·하동IC' },
+        { id: 'sancheong', regionGroup: '경남', name: '산청', isHomepage: false, basePrice: 170000, distKm: 118, timeMin: '85~105분', tollOneWay: 6300, keywords: ['산청읍', '단성면', '동의보감촌', '지리산'], note: '통영대전선 단성·산청IC' },
+        { id: 'hapcheon', regionGroup: '경남', name: '합천', isHomepage: false, basePrice: 170000, distKm: 115, timeMin: '90~110분', tollOneWay: 5500, keywords: ['합천읍', '해인사', '합천영상테마파크', '삼가면'], note: '합천읍·해인사 구간' },
+        { id: 'geochang', regionGroup: '경남', name: '거창', isHomepage: false, basePrice: 190000, distKm: 142, timeMin: '105~125분', tollOneWay: 7400, keywords: ['거창읍', '위천면', '수승대', '거창국제연극제'], note: '광주대구선 거창IC' },
+        { id: 'hamyang', regionGroup: '경남', name: '함양', isHomepage: false, basePrice: 190000, distKm: 145, timeMin: '105~125분', tollOneWay: 7500, keywords: ['함양읍', '상림공원', '안의면', '지곡면'], note: '통영대전선 함양IC' },
+
+        // [대구·울산·경북 - 홈피정액 + 추가]
+        { id: 'ulsan', regionGroup: '대구·울산·경북', name: '울산', isHomepage: true, basePrice: 120000, distKm: 72, timeMin: '60~80분', tollOneWay: 4500, keywords: ['삼산동', '달동', '울산남구', '울산중구', '울산북구', '울산동구', '현대자동차', '현대중공업', '울주군', '언양', '울산역', '온산공단', 'UNIST'], note: '울산 시내 기준 (동구·북구 끝단은 +1만 검토)' },
+        { id: 'gyeongju', regionGroup: '대구·울산·경북', name: '경주', isHomepage: true, basePrice: 130000, distKm: 85, timeMin: '70~90분', tollOneWay: 5200, keywords: ['보문관광단지', '불국사', '황리단길', '경주역', '신경주역', '외동공단', '안강', '감포', '힐튼', '라한셀렉트'], note: '보문단지·황리단길 투어·호텔 픽업' },
+        { id: 'daegu', regionGroup: '대구·울산·경북', name: '대구', isHomepage: true, basePrice: 150000, distKm: 102, timeMin: '75~95분', tollOneWay: 6600, keywords: ['수성구', '동대구역', '대구중구', '달서구', '달성군', '테크노폴리스', '북구', '동구', '대구공항', '엑스코', '혁신도시'], note: '대구부산고속도로 직행 기준' },
+        { id: 'gyeongsan', regionGroup: '대구·울산·경북', name: '경산·청도', isHomepage: true, basePrice: 150000, distKm: 90, timeMin: '70~90분', tollOneWay: 5800, keywords: ['중방동', '옥산동', '하양읍', '진량공단', '영남대', '압량', '청도읍', '화양읍', '청도프로방스'], note: '하양·진량공단·영남대 기준' },
+        { id: 'pohang', regionGroup: '대구·울산·경북', name: '포항', isHomepage: true, basePrice: 180000, distKm: 125, timeMin: '95~120분', tollOneWay: 7200, keywords: ['영일대', '효자동', '포스텍', '포스코', '철강산단', '포항역', '양덕동', '오천읍', '구룡포', '호미곶', '영일만항'], note: '포스코·포스텍·영일대 기준' },
+        { id: 'gumi', regionGroup: '대구·울산·경북', name: '구미', isHomepage: true, basePrice: 190000, distKm: 145, timeMin: '110~130분', tollOneWay: 8800, keywords: ['구미국가산단', '1공단', '2공단', '3공단', '4공단', '5공단', '인동동', '옥계동', '송정동', '형곡동', '산동읍', '금오산'], note: '구미 1~5공단 기업 바이어 의전 다수' },
+        { id: 'yeongcheon', regionGroup: '대구·울산·경북', name: '영천', isHomepage: false, basePrice: 160000, distKm: 108, timeMin: '80~100분', tollOneWay: 6300, keywords: ['영천시', '완산동', '금호읍', '영천산단', '은해사'], note: '경부·새만금포항선 영천IC' },
+        { id: 'chilgok', regionGroup: '대구·울산·경북', name: '칠곡·왜관', isHomepage: false, basePrice: 180000, distKm: 128, timeMin: '95~115분', tollOneWay: 7800, keywords: ['왜관읍', '석적읍', '북삼읍', '칠곡군', '캠프캐롤'], note: '왜관·캠프캐롤 미군/기업 이동' },
+        { id: 'seongju', regionGroup: '대구·울산·경북', name: '성주·고령', isHomepage: false, basePrice: 170000, distKm: 118, timeMin: '85~105분', tollOneWay: 6900, keywords: ['성주읍', '대가야읍', '고령군', '다산면', '성주산단'], note: '성주산단·고령 방면' },
+        { id: 'gimcheon', regionGroup: '대구·울산·경북', name: '김천·혁신도시', isHomepage: false, basePrice: 210000, distKm: 168, timeMin: '120~140분', tollOneWay: 9900, keywords: ['김천혁신도시', '율곡동', '김천구미역', '김천시', '한국도로공사', '한국전력기술'], note: '김천혁신도시 공기업 출장' },
+        { id: 'andong', regionGroup: '대구·울산·경북', name: '안동·경북도청', isHomepage: false, basePrice: 260000, distKm: 205, timeMin: '145~170분', tollOneWay: 11800, keywords: ['안동시', '경북도청신도시', '옥동', '하회마을', '안동역', '풍천면', '예천'], note: '중앙고속도로 남안동·서안동IC' },
+        { id: 'sangju', regionGroup: '대구·울산·경북', name: '상주', isHomepage: false, basePrice: 250000, distKm: 195, timeMin: '140~165분', tollOneWay: 11200, keywords: ['상주시', '냉림동', '함창읍', '경천대'], note: '상주영천선 직행' },
+        { id: 'mungyeong', regionGroup: '대구·울산·경북', name: '문경', isHomepage: false, basePrice: 270000, distKm: 220, timeMin: '155~180분', tollOneWay: 12600, keywords: ['점촌', '문경새재', '문경읍', '국군체육부대'], note: '중부내륙선 점촌함창·문경새재IC' },
+        { id: 'yeongju', regionGroup: '대구·울산·경북', name: '영주', isHomepage: false, basePrice: 290000, distKm: 238, timeMin: '165~190분', tollOneWay: 13500, keywords: ['영주시', '풍기읍', '부석사', '영주역', '베어링산단'], note: '중앙고속도로 영주·풍기IC' },
+        { id: 'uiseong', regionGroup: '대구·울산·경북', name: '의성·군위', isHomepage: false, basePrice: 220000, distKm: 165, timeMin: '120~145분', tollOneWay: 9600, keywords: ['의성읍', '군위읍', '대구군위', '안계면'], note: '중앙고속도로 군위·의성IC' },
+        { id: 'yeongdeok', regionGroup: '대구·울산·경북', name: '영덕', isHomepage: false, basePrice: 240000, distKm: 178, timeMin: '135~160분', tollOneWay: 9000, keywords: ['영덕읍', '강구항', '축산항', '병곡면', '고래불'], note: '동해안 7번국도·포항 경유' },
+        { id: 'uljin', regionGroup: '대구·울산·경북', name: '울진', isHomepage: false, basePrice: 320000, distKm: 248, timeMin: '185~215분', tollOneWay: 9800, keywords: ['울진읍', '죽변항', '후포항', '한울원전', '덕구온천', '백암온천'], note: '한울원전 출장·동해안 장거리' },
+
+        // [광주·전남·전북권]
+        { id: 'gwangyang', regionGroup: '광주·전남·전북', name: '광양', isHomepage: false, basePrice: 200000, distKm: 148, timeMin: '105~125분', tollOneWay: 7700, keywords: ['중마동', '광양읍', '포스코광양제철소', '광양항', '컨테이너부두'], note: '광양제철소·광양항 기업 출장' },
+        { id: 'suncheon', regionGroup: '광주·전남·전북', name: '순천', isHomepage: false, basePrice: 210000, distKm: 160, timeMin: '115~135분', tollOneWay: 8200, keywords: ['연향동', '조례동', '신대지구', '순천만', '순천역', '해룡면'], note: '남해고속도로 순천IC' },
+        { id: 'yeosu', regionGroup: '광주·전남·전북', name: '여수', isHomepage: false, basePrice: 240000, distKm: 185, timeMin: '135~160분', tollOneWay: 8800, keywords: ['여수엑스포역', '여수국가산단', '웅천', '학동', '소노캄여수', '돌산', '오동도', '여수공항'], note: '여수산단 바이어·엑스포/리조트 이동' },
+        { id: 'gurye', regionGroup: '광주·전남·전북', name: '구례·곡성', isHomepage: false, basePrice: 220000, distKm: 165, timeMin: '120~140분', tollOneWay: 8500, keywords: ['구례읍', '화엄사', '곡성읍', '기차마을', '섬진강'], note: '순천완주선 구례화엄사IC' },
+        { id: 'namwon', regionGroup: '광주·전남·전북', name: '남원', isHomepage: false, basePrice: 230000, distKm: 182, timeMin: '130~150분', tollOneWay: 9400, keywords: ['남원시', '광한루', '남원역', '지리산'], note: '광주대구선 남원IC' },
+        { id: 'gwangju', regionGroup: '광주·전남·전북', name: '광주광역시', isHomepage: false, basePrice: 300000, distKm: 240, timeMin: '165~195분', tollOneWay: 12600, keywords: ['상무지구', '첨단지구', '수완지구', '광주송정역', '유스퀘어', '광산구', '서구', '북구', '남구', '동구', '기아차', '광주공항'], note: '남해고속도로 직행 기준' },
+        { id: 'naju', regionGroup: '광주·전남·전북', name: '나주·혁신도시', isHomepage: false, basePrice: 320000, distKm: 258, timeMin: '180~210분', tollOneWay: 13500, keywords: ['빛가람동', '나주혁신도시', '한국전력', '나주역', '나주시'], note: '빛가람 혁신도시 공기업 출장' },
+        { id: 'damyang', regionGroup: '광주·전남·전북', name: '담양·화순·장성', isHomepage: false, basePrice: 300000, distKm: 238, timeMin: '165~195분', tollOneWay: 12400, keywords: ['담양읍', '죽녹원', '화순읍', '화순전남대병원', '장성읍'], note: '광주 인접 전남권' },
+        { id: 'mokpo', regionGroup: '광주·전남·전북', name: '목포·무안', isHomepage: false, basePrice: 380000, distKm: 305, timeMin: '210~240분', tollOneWay: 15800, keywords: ['목포역', '하당', '남악신도시', '무안국제공항', '대불산단', '영암'], note: '대불산단·목포항·무안공항 장거리' },
+        { id: 'haenam', regionGroup: '광주·전남·전북', name: '해남·완도·진도', isHomepage: false, basePrice: 420000, distKm: 335, timeMin: '235~270분', tollOneWay: 16500, keywords: ['해남읍', '땅끝마을', '완도항', '진도쏠비치', '강진', '장흥'], note: '전남 서남부 장거리' },
+        { id: 'jeonju', regionGroup: '광주·전남·전북', name: '전주·완주', isHomepage: false, basePrice: 300000, distKm: 238, timeMin: '165~195분', tollOneWay: 12600, keywords: ['전주한옥마을', '전주혁신도시', '효자동', '송천동', '전주역', '완주산단', '현대차전주'], note: '전주혁신도시·완주산단 기준' },
+        { id: 'iksan', regionGroup: '광주·전남·전북', name: '익산', isHomepage: false, basePrice: 330000, distKm: 265, timeMin: '185~215분', tollOneWay: 14200, keywords: ['익산역', '영등동', '모현동', '원광대', '국가식품클러스터'], note: '호남선 익산IC' },
+        { id: 'gunsan', regionGroup: '광주·전남·전북', name: '군산', isHomepage: false, basePrice: 360000, distKm: 290, timeMin: '200~230분', tollOneWay: 15500, keywords: ['수송동', '새만금', '군산산단', '선유도', '군산공항', '군산항'], note: '새만금·군산산단 장거리' },
+        { id: 'jeongeup', regionGroup: '광주·전남·전북', name: '정읍·김제·부안', isHomepage: false, basePrice: 320000, distKm: 255, timeMin: '180~210분', tollOneWay: 13400, keywords: ['정읍역', '내장산', '김제시', '부안읍', '변산반도', '격포'], note: '전북 서부권 기준' },
+        { id: 'muju', regionGroup: '광주·전남·전북', name: '무주·진안·장수', isHomepage: false, basePrice: 260000, distKm: 205, timeMin: '145~170분', tollOneWay: 10800, keywords: ['무주덕유산리조트', '무주읍', '마이산', '진안읍', '장수읍'], note: '통영대전선 덕유산·무주IC' },
+
+        // [대전·세종·충청권]
+        { id: 'daejeon', regionGroup: '대전·세종·충청', name: '대전광역시', isHomepage: false, basePrice: 310000, distKm: 248, timeMin: '170~200분', tollOneWay: 14300, keywords: ['둔산동', '유성구', '대덕연구단지', '카이스트', '대전역', '서대전역', '도안신도시', '정부대전청사', '엑스포'], note: '대덕연구단지·카이스트 출장 다수' },
+        { id: 'sejong', regionGroup: '대전·세종·충청', name: '세종특별자치시', isHomepage: false, basePrice: 330000, distKm: 268, timeMin: '185~215분', tollOneWay: 15400, keywords: ['정부세종청사', '어진동', '나성동', '새롬동', '조치원', '국책연구단지'], note: '정부청사·국책연구단지 기준' },
+        { id: 'cheongju', regionGroup: '대전·세종·충청', name: '청주·오송·오창', isHomepage: false, basePrice: 340000, distKm: 275, timeMin: '190~220분', tollOneWay: 15800, keywords: ['청주국제공항', '오송역', '오송생명과학단지', '오창산단', '흥덕구', '청원구', 'SK하이닉스', 'LG에너지솔루션'], note: '오송·오창 바이오/배터리 산단' },
+        { id: 'chungju', regionGroup: '대전·세종·충청', name: '충주', isHomepage: false, basePrice: 340000, distKm: 278, timeMin: '195~225분', tollOneWay: 16000, keywords: ['충주시', '서충주신도시', '연수동', '수안보온천', '충주기업도시'], note: '중부내륙선 충주IC' },
+        { id: 'jecheon', regionGroup: '대전·세종·충청', name: '제천·단양', isHomepage: false, basePrice: 350000, distKm: 285, timeMin: '200~230분', tollOneWay: 16400, keywords: ['제천시', '제천역', '청풍호', '리솜포레스트', '단양읍', '만천하스카이워크'], note: '중앙고속도로 단양·제천IC' },
+        { id: 'cheonan', regionGroup: '대전·세종·충청', name: '천안·아산', isHomepage: false, basePrice: 380000, distKm: 310, timeMin: '210~245분', tollOneWay: 17500, keywords: ['천안아산역', '불당동', '두정동', '삼성디스플레이', '삼성전자온양', '배방', '탕정', '독립기념관'], note: '삼성디스플레이·탕정 산단 출장' },
+        { id: 'gongju', regionGroup: '대전·세종·충청', name: '공주·논산·계룡', isHomepage: false, basePrice: 340000, distKm: 275, timeMin: '190~220분', tollOneWay: 15600, keywords: ['공주시', '공주역', '논산훈련소', '계룡대', '부여읍', '백제문화단지'], note: '충남 중부권 기준' },
+        { id: 'seosan', regionGroup: '대전·세종·충청', name: '서산·당진·홍성', isHomepage: false, basePrice: 430000, distKm: 355, timeMin: '240~280분', tollOneWay: 19500, keywords: ['대산석유화학단지', '서산시', '당진시', '현대제철', '내포신도시', '예산', '보령', '대천해수욕장'], note: '대산석화단지·당진 현대제철 장거리' },
+        { id: 'taean', regionGroup: '대전·세종·충청', name: '태안·안면도', isHomepage: false, basePrice: 460000, distKm: 385, timeMin: '265~300분', tollOneWay: 20500, keywords: ['태안읍', '안면도', '아일랜드리솜', '만리포', '꽃지해수욕장'], note: '충남 서해안 장거리' },
+
+        // [서울·경기·인천권]
+        { id: 'pyeongtaek', regionGroup: '서울·경기·인천', name: '평택·안성', isHomepage: false, basePrice: 410000, distKm: 338, timeMin: '230~265분', tollOneWay: 18900, keywords: ['고덕신도시', '삼성전자평택', '캠프험프리스', '평택항', '송탄', '지제역', '안성시', '스타필드안성'], note: '삼성전자 평택·캠프험프리스 장거리' },
+        { id: 'suwon', regionGroup: '서울·경기·인천', name: '수원·용인·화성·오산', isHomepage: false, basePrice: 430000, distKm: 358, timeMin: '240~280분', tollOneWay: 19800, keywords: ['영통', '광교신도시', '수원역', '동탄신도시', '삼성전자기흥', '화성캠퍼스', '에버랜드', '수지', '죽전', '오산시', '이천', 'SK하이닉스이천'], note: '경기 남부 반도체 벨트 장거리' },
+        { id: 'seongnam', regionGroup: '서울·경기·인천', name: '성남·분당·판교·하남', isHomepage: false, basePrice: 450000, distKm: 372, timeMin: '250~290분', tollOneWay: 20500, keywords: ['판교테크노밸리', '분당구', '정자동', '서현', '위례신도시', '과천', '안양', '평촌', '군포', '의왕', '하남미사', '광주경기도'], note: '판교·분당·과천 수도권 남부' },
+        { id: 'seoul-gangnam', regionGroup: '서울·경기·인천', name: '서울 강남·서초·송파', isHomepage: false, basePrice: 460000, distKm: 382, timeMin: '255~300분', tollOneWay: 21200, keywords: ['강남역', '테헤란로', '삼성동', '코엑스', '잠실', '롯데월드타워', '서초동', '반포', '압구정', '청담', '수서역', '강동구'], note: '서울 강남권 직행' },
+        { id: 'seoul-gangbuk', regionGroup: '서울·경기·인천', name: '서울 강북·여의도·마포·종로', isHomepage: false, basePrice: 480000, distKm: 398, timeMin: '270~315분', tollOneWay: 21800, keywords: ['서울역', '명동', '광화문', '종로', '을지로', '용산역', '이태원', '여의도', '영등포', '홍대', '마포', '상암', '김포공항', '강서구', '목동', '노원', '성수동'], note: '서울 강북·여의도·김포공항권' },
+        { id: 'gyeonggi-west', regionGroup: '서울·경기·인천', name: '경기 서부 (부천·광명·안산·시흥)', isHomepage: false, basePrice: 470000, distKm: 390, timeMin: '265~310분', tollOneWay: 21500, keywords: ['광명역', '부천시', '안산반월공단', '시화공단', '시흥배곧', '송산'], note: '반월·시화공단 및 부천·광명' },
+        { id: 'gyeonggi-north', regionGroup: '서울·경기·인천', name: '경기 북부 (일산·파주·의정부·남양주)', isHomepage: false, basePrice: 500000, distKm: 418, timeMin: '285~330분', tollOneWay: 23000, keywords: ['고양시', '일산', '킨텍스', '파주', 'LG디스플레이파주', '운정신도시', '김포한강신도시', '의정부', '남양주다산', '구리', '양주', '포천'], note: '일산·파주·의정부 장거리' },
+        { id: 'incheon-city', regionGroup: '서울·경기·인천', name: '인천 시내·송도·청라', isHomepage: false, basePrice: 490000, distKm: 408, timeMin: '275~320분', tollOneWay: 22600, keywords: ['송도국제도시', '송도컨벤시아', '청라국제도시', '부평', '구월동', '인천항', '남동공단'], note: '송도·청라·인천항 장거리' },
+        { id: 'incheon-airport', regionGroup: '서울·경기·인천', name: '인천국제공항 (1·2터미널)', isHomepage: false, basePrice: 530000, distKm: 435, timeMin: '295~345분', tollOneWay: 26800, keywords: ['인천공항', '영종도', '제1여객터미널', '제2여객터미널', '파라다이스시티', '인스파이어리조트'], note: '인천대교/영종대교 통행료 포함' },
+
+        // [강원권]
+        { id: 'wonju', regionGroup: '강원', name: '원주·횡성', isHomepage: false, basePrice: 380000, distKm: 315, timeMin: '215~250분', tollOneWay: 17500, keywords: ['원주혁신도시', '원주기업도시', '원주역', '오크밸리', '횡성', '웰리힐리'], note: '중앙고속도로 남원주·원주IC' },
+        { id: 'donghae', regionGroup: '강원', name: '동해·삼척·태백', isHomepage: false, basePrice: 380000, distKm: 305, timeMin: '220~260분', tollOneWay: 12800, keywords: ['동해항', '묵호항', '삼척쏠비치', '삼척시', '태백시', '정선', '하이원리조트', '강원랜드'], note: '동해안 7번국도·삼척·정선' },
+        { id: 'gangneung', regionGroup: '강원', name: '강릉', isHomepage: false, basePrice: 420000, distKm: 345, timeMin: '245~285분', tollOneWay: 15800, keywords: ['경포대', '안목해변', '강릉역', '스카이베이', '세인트존스', '주문진', '정동진'], note: '동해고속도로 강릉IC' },
+        { id: 'pyeongchang', regionGroup: '강원', name: '평창·홍천', isHomepage: false, basePrice: 420000, distKm: 348, timeMin: '245~285분', tollOneWay: 18500, keywords: ['알펜시아', '용평리조트', '휘닉스파크', '대관령', '홍천비발디파크', '소노벨'], note: '강원 리조트·스키장 장거리' },
+        { id: 'sokcho', regionGroup: '강원', name: '속초·양양·고성', isHomepage: false, basePrice: 480000, distKm: 400, timeMin: '280~325분', tollOneWay: 18200, keywords: ['속초해수욕장', '설악산', '롯데리조트속초', '양양국제공항', '쏠비치양양', '서피비치', '강원고성'], note: '속초·양양 장거리 직행' },
+        { id: 'chuncheon', regionGroup: '강원', name: '춘천·가평', isHomepage: false, basePrice: 460000, distKm: 385, timeMin: '265~310분', tollOneWay: 21200, keywords: ['춘천시', '레고랜드', '남이섬', '엘리시안강촌', '가평', '화천'], note: '중앙고속도로 춘천IC' }
+      ];
+
+      const FILTER_PILLS = [
+        { id: 'ALL', label: '전체' },
+        { id: 'FAV', label: '★ 즐겨찾기' },
+        { id: 'HOMEPAGE', label: '홈피정액(23)', isHp: true },
+        { id: '부산·김해·양산', label: '부산·김해·양산' },
+        { id: '경남', label: '경남' },
+        { id: '대구·울산·경북', label: '대구·울산·경북' },
+        { id: '광주·전남·전북', label: '광주·전남·전북' },
+        { id: '대전·세종·충청', label: '대전·세종·충청' },
+        { id: '서울·경기·인천', label: '서울·경기·인천' },
+        { id: '강원', label: '강원' }
+      ];
+
+      /* =========================================================
+         2. Persisted State (Settings, Favorites, Price Overrides)
+      ========================================================= */
+      const KEY_SETTINGS = 'kgi_callvan_settings_v2';
+      const KEY_FAVS = 'kgi_callvan_favs_v2';
+      const KEY_OVERRIDES = 'kgi_callvan_overrides_v2';
+
+      const DEFAULT_SETTINGS = {
+        fuelPrice: 1600,
+        fuelEconomy: 10.0,
+        longRatePerKm: 1250,
+        includeTag: false
+      };
+
+      let settings = loadJSON(KEY_SETTINGS, DEFAULT_SETTINGS);
+      let favorites = loadJSON(KEY_FAVS, ['gimhae-jangyu', 'geoje', 'jinju', 'changwon']);
+      let priceOverrides = loadJSON(KEY_OVERRIDES, {});
+
+      let currentFilter = 'ALL';
+      let searchQuery = '';
+
+      // Drawer state
+      const drawerState = {
+        regionId: null,
+        nudge: 0,
+        nightFee: 0,
+        stopFee: 0,
+        tripType: 'oneway', // 'oneway' | 'rt_disc' | 'rt_full'
+        vatMode: 'incl'     // 'incl' | 'excl'
+      };
+
+      // Calculator state
+      const calcState = {
+        routeMemo: '',
+        km: 100,
+        min: 85,
+        toll: 6000,
+        tripType: 'oneway',
+        nightFee: 0,
+        stopFee: 0,
+        selectedTier: 'standard'
+      };
+
+      let toastTimer = null;
+
+      /* =========================================================
+         3. Helpers
+      ========================================================= */
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return Array.isArray(fallback) ? [...fallback] : { ...fallback };
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : [...fallback];
+          return { ...fallback, ...parsed };
+        } catch (e) {
+          return Array.isArray(fallback) ? [...fallback] : { ...fallback };
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function formatWon(n) {
+        return Math.round(n).toLocaleString('ko-KR') + '원';
+      }
+
+      function round10k(n) {
+        return Math.round(n / 10000) * 10000;
+      }
+
+      function getBasePrice(region) {
+        return typeof priceOverrides[region.id] === 'number'
+          ? priceOverrides[region.id]
+          : region.basePrice;
+      }
+
+      function parseAvgMinutes(timeStr) {
+        const nums = String(timeStr).match(/\d+/g);
+        if (!nums || nums.length === 0) return 60;
+        if (nums.length === 1) return Number(nums[0]);
+        return Math.round((Number(nums[0]) + Number(nums[1])) / 2);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(ok ? '견적 문자가 복사되었습니다' : '복사에 실패했습니다');
+        } catch (e) {
+          showToast('복사에 실패했습니다');
+        }
+      }
+
+      function buildQuoteSMS({ routeName, tripLabel, finalPrice, timeText, optionNotes, vatExcl }) {
+        const optStr = optionNotes.length ? ` (${optionNotes.join(', ')})` : '';
+        const vatStr = vatExcl ? ' [부가세 10% 포함 금액]' : '';
+        const lines = [
+          `[김국일장유김해공항콜밴 견적 안내]`,
+          `운행 구간: ${routeName} (${tripLabel})`,
+          `안내 정액요금: ${formatWon(finalPrice)}${optStr}${vatStr}`,
+          timeText ? `예상 소요시간: 약 ${timeText}` : null,
+          `톨게이트비·유류비 포함 정액제이며 현장 추가요금 없습니다.`,
+          `정식 영업용 스타리아 8인승 특장 롱바디 (대형 캐리어 10개+ 적재 / 카드·세금계산서 가능)`,
+          `예약 문의: 010-5196-8204`
+        ].filter(Boolean);
+        if (settings.includeTag) lines.push('#콜밴예약안내');
+        return lines.join('\n');
+      }
+
+      function calcNetProfit(finalPrice, distKm, tollOneWay, avgMin, isRoundTrip) {
+        // One-way booking requires driver round-trip (distKm * 2, toll * 2, avgMin * 2)
+        // Round-trip booking with passenger: 2 legs (same total km if waiting, or 2x round-trip if separate days; use 2 legs = distKm * 2 for same-day or conservatively distKm * 2 * 1.5 -> let's use clear round-trip km = distKm * 2 for one-way, distKm * 4 for roundtrip)
+        const mult = isRoundTrip ? 2 : 1;
+        const driveKm = distKm * 2 * mult;
+        const fuelCost = Math.round((driveKm / Math.max(3, settings.fuelEconomy)) * settings.fuelPrice);
+        const tollCost = tollOneWay * 2 * mult;
+        const net = finalPrice - fuelCost - tollCost;
+        const hours = Math.max(0.5, (avgMin * 2 * mult) / 60);
+        const perHour = Math.round(net / hours);
+        return { driveKm, fuelCost, tollCost, net, perHour };
+      }
+
+      /* =========================================================
+         4. Bottom Navigation Switching
+      ========================================================= */
+      function switchTab(tabId) {
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabId);
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('active', p.id === 'tab-' + tabId);
+        });
+        if (tabId === 'settings') renderSettingsTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* =========================================================
+         5. TAB 1: Nationwide Lookup
+      ========================================================= */
+      document.getElementById('totalRegionBadge').textContent = `전국 ${REGIONS.length}개 권역`;
+
+      function renderFilterPills() {
+        const wrap = document.getElementById('filterPills');
+        wrap.innerHTML = FILTER_PILLS.map(p => `
+          <button type="button" class="filter-pill ${p.isHp ? 'homepage-pill' : ''} ${currentFilter === p.id ? 'active' : ''}" data-id="${p.id}">
+            ${p.label}
+          </button>
+        `).join('');
+
+        wrap.querySelectorAll('.filter-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentFilter = btn.dataset.id;
+            renderFilterPills();
+            renderRegionGrid();
+          });
+        });
+      }
+
+      function getFilteredRegions() {
+        const q = searchQuery.trim().toLowerCase().replace(/\s+/g, '');
+        return REGIONS.filter(r => {
+          if (currentFilter === 'FAV' && !favorites.includes(r.id)) return false;
+          if (currentFilter === 'HOMEPAGE' && !r.isHomepage) return false;
+          if (currentFilter !== 'ALL' && currentFilter !== 'FAV' && currentFilter !== 'HOMEPAGE' && r.regionGroup !== currentFilter) {
+            return false;
+          }
+          if (!q) return true;
+          const hay = (r.name + r.regionGroup + r.keywords.join('') + (r.note || '')).toLowerCase().replace(/\s+/g, '');
+          return hay.includes(q);
+        });
+      }
+
+      function renderRegionGrid() {
+        const list = getFilteredRegions();
+        const grid = document.getElementById('regionGrid');
+        document.getElementById('resultCountText').textContent = `조회 결과 ${list.length}개 권역`;
+
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <p>검색 조건에 맞는 지역이 없습니다.</p>
+              <button type="button" class="btn btn-bronze btn-sm" id="emptyToCalcBtn">거리·톨비 계산기로 직접 산출하기</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptyToCalcBtn');
+          if (btn) {
+            btn.addEventListener('click', () => {
+              if (searchQuery.trim()) {
+                calcState.routeMemo = `김해공항 ↔ ${searchQuery.trim()}`;
+                document.getElementById('calcMemoRoute').value = calcState.routeMemo;
+              }
+              switchTab('calc');
+            });
+          }
+          return;
+        }
+
+        grid.innerHTML = list.map(r => {
+          const price = getBasePrice(r);
+          const isFav = favorites.includes(r.id);
+          const isEdited = typeof priceOverrides[r.id] === 'number';
+          return `
+            <button type="button" class="region-card" data-id="${r.id}">
+              <div class="rc-top">
+                <div class="rc-title-wrap">
+                  <div class="rc-name">${r.name}${isFav ? '<span class="rc-star">★</span>' : ''}</div>
+                  <div class="rc-badges">
+                    <span class="badge ${r.isHomepage ? 'badge-hp' : 'badge-nat'}">${r.isHomepage ? '홈피 공식정액' : r.regionGroup}</span>
+                    ${isEdited ? '<span class="badge badge-edit">수정됨</span>' : ''}
+                  </div>
+                </div>
+                <div class="rc-price-col">
+                  <div class="rc-price">${formatWon(price)}</div>
+                </div>
+              </div>
+              <div class="rc-specs">
+                <span class="rc-spec-tag">${r.distKm}km</span>
+                <span class="rc-spec-tag">${r.timeMin}</span>
+                <span class="rc-spec-tag">톨비 ${r.tollOneWay > 0 ? formatWon(r.tollOneWay) : '무료'}</span>
+              </div>
+              <div class="rc-keywords">${r.keywords.join(', ')}</div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.region-card').forEach(card => {
+          card.addEventListener('click', () => openDrawer(card.dataset.id));
+        });
+      }
+
+      // Search input events
+      const searchInput = document.getElementById('searchInput');
+      const searchClearBtn = document.getElementById('searchClearBtn');
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
+        if (searchQuery.trim() && currentFilter !== 'ALL') {
+          currentFilter = 'ALL';
+          renderFilterPills();
+        }
+        renderRegionGrid();
+      });
+
+      searchClearBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        searchClearBtn.classList.remove('visible');
+        renderRegionGrid();
+        searchInput.focus();
+      });
+
+      /* =========================================================
+         6. Quote Drawer / Modal Logic
+      ========================================================= */
+      const quoteDrawer = document.getElementById('quoteDrawer');
+      const editPriceBox = document.getElementById('editPriceBox');
+
+      function openDrawer(regionId) {
+        drawerState.regionId = regionId;
+        drawerState.nudge = 0;
+        drawerState.nightFee = 0;
+        drawerState.stopFee = 0;
+        drawerState.tripType = 'oneway';
+        drawerState.vatMode = 'incl';
+
+        editPriceBox.classList.remove('open');
+        resetChipGroup('drNightChips', '0');
+        resetChipGroup('drStopChips', '0');
+        resetChipGroup('drTripChips', 'oneway');
+        resetChipGroup('drVatChips', 'incl');
+
+        renderDrawer();
+        quoteDrawer.classList.add('open');
+      }
+
+      function closeDrawer() {
+        quoteDrawer.classList.remove('open');
+      }
+
+      function resetChipGroup(id, val) {
+        document.querySelectorAll(`#${id} .chip`).forEach(c => {
+          c.classList.toggle('active', c.dataset.val === String(val));
+        });
+      }
+
+      function computeDrawerPrice(region) {
+        const base = getBasePrice(region);
+        const oneWay = Math.max(50000, base + drawerState.nightFee + drawerState.stopFee + drawerState.nudge);
+        let subtotal = oneWay;
+        let tripLabel = '편도';
+        let isRT = false;
+
+        if (drawerState.tripType === 'rt_disc') {
+          subtotal = round10k(oneWay * 2 * 0.95);
+          tripLabel = '왕복 (5% 할인)';
+          isRT = true;
+        } else if (drawerState.tripType === 'rt_full') {
+          subtotal = oneWay * 2;
+          tripLabel = '왕복';
+          isRT = true;
+        }
+
+        const finalPrice = drawerState.vatMode === 'excl'
+          ? Math.round(subtotal * 1.1)
+          : subtotal;
+
+        const optionNotes = [];
+        if (drawerState.nightFee > 0) optionNotes.push(`심야·새벽 +${drawerState.nightFee / 10000}만`);
+        if (drawerState.stopFee > 0) optionNotes.push(`경유지 +${drawerState.stopFee / 10000}만`);
+
+        return { base, finalPrice, tripLabel, isRT, optionNotes };
+      }
+
+      function renderDrawer() {
+        const region = REGIONS.find(r => r.id === drawerState.regionId);
+        if (!region) return;
+
+        const calc = computeDrawerPrice(region);
+        const isFav = favorites.includes(region.id);
+        const isEdited = typeof priceOverrides[region.id] === 'number';
+
+        document.getElementById('drawerTitle').textContent = `${region.name} ↔ 김해공항`;
+        document.getElementById('drawerBadges').innerHTML = `
+          <span class="badge ${region.isHomepage ? 'badge-hp' : 'badge-nat'}">${region.isHomepage ? '홈피 공식정액' : '전국 추천정액'}</span>
+          <span class="badge" style="background:var(--bg); border:1px solid var(--border); color:var(--muted);">${region.regionGroup}</span>
+          ${isEdited ? '<span class="badge badge-edit">기본가 수정됨</span>' : ''}
+        `;
+
+        const starBtn = document.getElementById('drawerStarBtn');
+        starBtn.classList.toggle('starred', isFav);
+
+        document.getElementById('drawerPriceLabel').textContent =
+          `즉시 안내 최종 정액가 (${calc.tripLabel}${drawerState.vatMode === 'excl' ? ' · VAT 포함' : ''})`;
+        document.getElementById('drawerFinalPrice').textContent = formatWon(calc.finalPrice);
+
+        document.getElementById('drawerSpecs').innerHTML = `
+          <span>기본가 <strong>${formatWon(calc.base)}</strong></span>
+          <span>편도 <strong>${region.distKm}km</strong></span>
+          <span>소요 <strong>${region.timeMin}</strong></span>
+          <span>편도톨비 <strong>${region.tollOneWay > 0 ? formatWon(region.tollOneWay) : '무료'}</strong></span>
+        `;
+        document.getElementById('drawerNote').textContent = region.note ? `참고: ${region.note}` : '';
+
+        // Net profit breakdown
+        const avgMin = parseAvgMinutes(region.timeMin);
+        const profit = calcNetProfit(calc.finalPrice, region.distKm, region.tollOneWay, avgMin, calc.isRT);
+        document.getElementById('drawerProfitCard').innerHTML = `
+          <div class="profit-head">
+            <span>기사 예상 순수익: 약 ${formatWon(profit.net)}</span>
+            <span>시간당 약 ${formatWon(profit.perHour)}</span>
+          </div>
+          <div class="profit-sub">
+            <span>총 주행 ${profit.driveKm}km</span>
+            <span>유류비 약 ${formatWon(profit.fuelCost)}</span>
+            <span>왕복 톨비 ${formatWon(profit.tollCost)}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+      quoteDrawer.addEventListener('click', e => {
+        if (e.target === quoteDrawer) closeDrawer();
+      });
+
+      document.getElementById('drawerStarBtn').addEventListener('click', () => {
+        const id = drawerState.regionId;
+        if (!id) return;
+        if (favorites.includes(id)) {
+          favorites = favorites.filter(x => x !== id);
+          showToast('즐겨찾기에서 해제했습니다');
+        } else {
+          favorites.push(id);
+          showToast('즐겨찾기에 추가했습니다');
+        }
+        saveJSON(KEY_FAVS, favorites);
+        renderDrawer();
+        renderRegionGrid();
+      });
+
+      document.getElementById('drawerEditPriceBtn').addEventListener('click', () => {
+        const region = REGIONS.find(r => r.id === drawerState.regionId);
+        if (!region) return;
+        document.getElementById('editPriceInput').value = getBasePrice(region);
+        editPriceBox.classList.toggle('open');
+      });
+
+      document.getElementById('saveEditPriceBtn').addEventListener('click', () => {
+        const val = Number(document.getElementById('editPriceInput').value);
+        if (!val || val < 10000) {
+          showToast('올바른 금액을 입력해 주세요');
+          return;
+        }
+        priceOverrides[drawerState.regionId] = val;
+        saveJSON(KEY_OVERRIDES, priceOverrides);
+        editPriceBox.classList.remove('open');
+        renderDrawer();
+        renderRegionGrid();
+        showToast('지역 기본가가 저장되었습니다');
+      });
+
+      document.getElementById('resetEditPriceBtn').addEventListener('click', () => {
+        delete priceOverrides[drawerState.regionId];
+        saveJSON(KEY_OVERRIDES, priceOverrides);
+        editPriceBox.classList.remove('open');
+        renderDrawer();
+        renderRegionGrid();
+        showToast('기본가로 복원했습니다');
+      });
+
+      document.getElementById('nudgeMinusBtn').addEventListener('click', () => {
+        drawerState.nudge -= 10000;
+        renderDrawer();
+      });
+
+      document.getElementById('nudgePlusBtn').addEventListener('click', () => {
+        drawerState.nudge += 10000;
+        renderDrawer();
+      });
+
+      function bindChips(containerId, cb) {
+        const el = document.getElementById(containerId);
+        el.querySelectorAll('.chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            el.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            cb(btn.dataset.val);
+          });
+        });
+      }
+
+      bindChips('drNightChips', v => { drawerState.nightFee = Number(v); renderDrawer(); });
+      bindChips('drStopChips', v => { drawerState.stopFee = Number(v); renderDrawer(); });
+      bindChips('drTripChips', v => { drawerState.tripType = v; renderDrawer(); });
+      bindChips('drVatChips', v => { drawerState.vatMode = v; renderDrawer(); });
+
+      document.getElementById('drawerCopyBtn').addEventListener('click', () => {
+        const region = REGIONS.find(r => r.id === drawerState.regionId);
+        if (!region) return;
+        const calc = computeDrawerPrice(region);
+        const sms = buildQuoteSMS({
+          routeName: `${region.name} ↔ 김해공항`,
+          tripLabel: calc.tripLabel,
+          finalPrice: calc.finalPrice,
+          timeText: region.timeMin,
+          optionNotes: calc.optionNotes,
+          vatExcl: drawerState.vatMode === 'excl'
+        });
+        copyText(sms);
+      });
+
+      /* =========================================================
+         7. TAB 2: Custom Route Calculator (Calibrated to Homepage)
+      ========================================================= */
+      function computeCustomBasePrice(km, tollOneWay) {
+        let raw = 0;
+        if (km <= 35) {
+          // Short distance: 50,000 ~ 80,000 scaled smoothly + round-trip toll
+          raw = 42000 + km * 900 + tollOneWay * 2;
+          raw = Math.max(50000, raw);
+        } else if (km <= 150) {
+          // Medium distance calibrated to homepage:
+          // 55km->10만, 85km->13만, 100km->15만, 125km->18만, 145km->19만
+          raw = 34000 + km * 1050 + tollOneWay * 2;
+        } else {
+          // Long distance (>150km): user setting longRatePerKm (default 1,250) + round-trip toll
+          raw = km * settings.longRatePerKm + tollOneWay * 2;
+        }
+        return Math.max(50000, round10k(raw));
+      }
+
+      function renderCalculator() {
+        const km = Math.max(1, Number(calcState.km) || 1);
+        const min = Math.max(5, Number(calcState.min) || 10);
+        const toll = Math.max(0, Number(calcState.toll) || 0);
+        const isRT = calcState.tripType === 'roundtrip';
+
+        const baseOneWay = computeCustomBasePrice(km, toll);
+        const withOpts = baseOneWay + calcState.nightFee + calcState.stopFee;
+        const standard = isRT ? round10k(withOpts * 2 * 0.95) : withOpts;
+        const discount = Math.max(isRT ? 90000 : 50000, round10k(standard * 0.9));
+        const peak = round10k(standard * 1.1);
+
+        let activePrice = standard;
+        if (calcState.selectedTier === 'discount') activePrice = discount;
+        if (calcState.selectedTier === 'peak') activePrice = peak;
+
+        document.getElementById('tierDiscountPrice').textContent = formatWon(discount);
+        document.getElementById('tierStandardPrice').textContent = formatWon(standard);
+        document.getElementById('tierPeakPrice').textContent = formatWon(peak);
+
+        document.querySelectorAll('#calcTierGrid .tier-card').forEach(c => {
+          c.classList.toggle('active', c.dataset.tier === calcState.selectedTier);
+        });
+
+        const profit = calcNetProfit(activePrice, km, toll, min, isRT);
+        document.getElementById('calcProfitCard').innerHTML = `
+          <div class="profit-head">
+            <span>예상 순수익: 약 ${formatWon(profit.net)}</span>
+            <span>시간당 약 ${formatWon(profit.perHour)}</span>
+          </div>
+          <div class="profit-sub">
+            <span>총 주행 ${profit.driveKm}km</span>
+            <span>유류비 약 ${formatWon(profit.fuelCost)}</span>
+            <span>왕복 톨비 ${formatWon(profit.tollCost)}</span>
+          </div>
+        `;
+
+        // 2 closest homepage regions by distance
+        const hpRegions = REGIONS.filter(r => r.isHomepage)
+          .sort((a, b) => Math.abs(a.distKm - km) - Math.abs(b.distKm - km))
+          .slice(0, 2);
+
+        document.getElementById('calcCompareList').innerHTML = hpRegions.map(r => `
+          <button type="button" class="compare-item" data-id="${r.id}">
+            <div>
+              <strong style="color:var(--navy);">${r.name}</strong>
+              <span style="color:var(--muted); margin-left:6px;">${r.distKm}km · ${r.timeMin}</span>
+            </div>
+            <strong style="color:var(--forest);">${formatWon(getBasePrice(r))}</strong>
+          </button>
+        `).join('');
+
+        document.querySelectorAll('#calcCompareList .compare-item').forEach(btn => {
+          btn.addEventListener('click', () => openDrawer(btn.dataset.id));
+        });
+      }
+
+      document.getElementById('calcMemoRoute').addEventListener('input', e => {
+        calcState.routeMemo = e.target.value;
+      });
+      document.getElementById('calcKm').addEventListener('input', e => {
+        calcState.km = Number(e.target.value) || 0;
+        renderCalculator();
+      });
+      document.getElementById('calcMin').addEventListener('input', e => {
+        calcState.min = Number(e.target.value) || 0;
+        renderCalculator();
+      });
+      document.getElementById('calcToll').addEventListener('input', e => {
+        calcState.toll = Number(e.target.value) || 0;
+        renderCalculator();
+      });
+
+      document.querySelectorAll('#calcKmPresets .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const km = Number(btn.dataset.km);
+          calcState.km = km;
+          calcState.min = Math.round(km * 0.85);
+          calcState.toll = Math.round((km * 55) / 100) * 100;
+          document.getElementById('calcKm').value = calcState.km;
+          document.getElementById('calcMin').value = calcState.min;
+          document.getElementById('calcToll').value = calcState.toll;
+          renderCalculator();
+        });
+      });
+
+      bindChips('calcTripChips', v => { calcState.tripType = v; renderCalculator(); });
+      bindChips('calcNightChips', v => { calcState.nightFee = Number(v); renderCalculator(); });
+      bindChips('calcStopChips', v => { calcState.stopFee = Number(v); renderCalculator(); });
+
+      document.querySelectorAll('#calcTierGrid .tier-card').forEach(card => {
+        card.addEventListener('click', () => {
+          calcState.selectedTier = card.dataset.tier;
+          renderCalculator();
+        });
+      });
+
+      document.getElementById('calcCopyBtn').addEventListener('click', () => {
+        const km = Math.max(1, Number(calcState.km) || 1);
+        const min = Math.max(5, Number(calcState.min) || 10);
+        const toll = Math.max(0, Number(calcState.toll) || 0);
+        const isRT = calcState.tripType === 'roundtrip';
+        const baseOneWay = computeCustomBasePrice(km, toll);
+        const withOpts = baseOneWay + calcState.nightFee + calcState.stopFee;
+        const standard = isRT ? round10k(withOpts * 2 * 0.95) : withOpts;
+        const discount = Math.max(isRT ? 90000 : 50000, round10k(standard * 0.9));
+        const peak = round10k(standard * 1.1);
+
+        let activePrice = standard;
+        if (calcState.selectedTier === 'discount') activePrice = discount;
+        if (calcState.selectedTier === 'peak') activePrice = peak;
+
+        const opts = [];
+        if (calcState.nightFee > 0) opts.push(`심야·새벽 +${calcState.nightFee / 10000}만`);
+        if (calcState.stopFee > 0) opts.push(`경유지 +${calcState.stopFee / 10000}만`);
+
+        const sms = buildQuoteSMS({
+          routeName: calcState.routeMemo.trim() || `김해공항 ↔ 약 ${km}km 구간`,
+          tripLabel: isRT ? '왕복' : '편도',
+          finalPrice: activePrice,
+          timeText: `${min}분`,
+          optionNotes: opts,
+          vatExcl: false
+        });
+        copyText(sms);
+      });
+
+      /* =========================================================
+         8. TAB 3: Settings & Overrides
+      ========================================================= */
+      function renderSettingsTab() {
+        document.getElementById('setFuelPrice').value = settings.fuelPrice;
+        document.getElementById('setFuelEconomy').value = settings.fuelEconomy;
+        document.getElementById('setLongRate').value = settings.longRatePerKm;
+        document.getElementById('setIncludeTag').checked = !!settings.includeTag;
+
+        const listEl = document.getElementById('overrideList');
+        const keys = Object.keys(priceOverrides);
+        if (keys.length === 0) {
+          listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted); padding:10px 0;">수정된 지역 기본가가 없습니다.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = keys.map(id => {
+          const r = REGIONS.find(x => x.id === id);
+          if (!r) return '';
+          return `
+            <div class="override-item">
+              <div>
+                <strong style="color:var(--navy);">${r.name}</strong>
+                <span style="color:var(--muted); margin-left:6px; text-decoration:line-through;">${formatWon(r.basePrice)}</span>
+                <strong style="color:var(--bronze-dark); margin-left:4px;">→ ${formatWon(priceOverrides[id])}</strong>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm reset-one-btn" data-id="${id}">복원</button>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.reset-one-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            delete priceOverrides[btn.dataset.id];
+            saveJSON(KEY_OVERRIDES, priceOverrides);
+            renderSettingsTab();
+            renderRegionGrid();
+            showToast('해당 지역 기본가를 복원했습니다');
+          });
+        });
+      }
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        settings = {
+          fuelPrice: Math.max(500, Number(document.getElementById('setFuelPrice').value) || DEFAULT_SETTINGS.fuelPrice),
+          fuelEconomy: Math.max(3, Number(document.getElementById('setFuelEconomy').value) || DEFAULT_SETTINGS.fuelEconomy),
+          longRatePerKm: Math.max(500, Number(document.getElementById('setLongRate').value) || DEFAULT_SETTINGS.longRatePerKm),
+          includeTag: document.getElementById('setIncludeTag').checked
+        };
+        saveJSON(KEY_SETTINGS, settings);
+        renderCalculator();
+        showToast('설정이 저장되었습니다');
+      });
+
+      document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+        settings = { ...DEFAULT_SETTINGS };
+        saveJSON(KEY_SETTINGS, settings);
+        renderSettingsTab();
+        renderCalculator();
+        showToast('설정을 기본값으로 복원했습니다');
+      });
+
+      document.getElementById('resetAllOverridesBtn').addEventListener('click', () => {
+        priceOverrides = {};
+        saveJSON(KEY_OVERRIDES, priceOverrides);
+        renderSettingsTab();
+        renderRegionGrid();
+        showToast('모든 지역 기본가를 초기화했습니다');
+      });
+
+      /* =========================================================
+         9. Init
+      ========================================================= */
+      renderFilterPills();
+      renderRegionGrid();
+      renderCalculator();
+      renderSettingsTab();
+    })();
+  </script>
+</body>
+</html>
