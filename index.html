@@ -722,33 +722,6 @@
       margin-bottom: 6px;
     }
 
-    /* Driver Profit Box */
-    .profit-card {
-      background: var(--forest-bg);
-      border: 1px solid var(--forest-border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      color: var(--forest);
-    }
-
-    .profit-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.92rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .profit-sub {
-      font-size: 0.79rem;
-      color: #365c4b;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 12px;
-    }
-
     /* =========================================================
        Tab 2: Calculator Layout
     ========================================================= */
@@ -782,7 +755,7 @@
 
     .tier-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -881,7 +854,7 @@
     ========================================================= */
     .settings-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr;
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -1101,15 +1074,10 @@
 
         <!-- Right: Output -->
         <div class="card">
-          <div class="card-title">추천 정액 요금 (3단계 선택)</div>
+          <div class="card-title">추천 정액 요금 (2단계 선택)</div>
           <div class="card-sub">원하는 단가 카드를 눌러 문자 복사에 바로 반영</div>
 
           <div class="tier-grid" id="calcTierGrid">
-            <button type="button" class="tier-card" data-tier="discount">
-              <div class="tier-name">단골·경쟁가</div>
-              <div class="tier-price" id="tierDiscountPrice">140,000원</div>
-              <div class="tier-sub">표준 -10%</div>
-            </button>
             <button type="button" class="tier-card std-hint active" data-tier="standard">
               <div class="tier-name">표준 추천가</div>
               <div class="tier-price" id="tierStandardPrice">150,000원</div>
@@ -1121,8 +1089,6 @@
               <div class="tier-sub">표준 +10%</div>
             </button>
           </div>
-
-          <div class="profit-card" id="calcProfitCard"></div>
 
           <button type="button" class="btn btn-bronze" id="calcCopyBtn" style="width:100%;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -1142,20 +1108,12 @@
     ======================================================== -->
     <section id="tab-settings" class="tab-panel">
       <div class="card">
-        <div class="card-title">유류비 · 연비 · 장거리 기준 단가 설정</div>
-        <div class="card-sub">이 기기 브라우저에 자동 저장되어 순수익 및 계산기에 즉시 반영됩니다.</div>
+        <div class="card-title">장거리 기준 단가 설정</div>
+        <div class="card-sub">이 기기 브라우저에 자동 저장되어 거리·톨비 계산기에 즉시 반영됩니다.</div>
 
         <div class="settings-grid">
           <div>
-            <label class="setting-label" for="setFuelPrice">경유/유류 단가 (원/L)</label>
-            <input type="number" id="setFuelPrice" class="num-input" step="50">
-          </div>
-          <div>
-            <label class="setting-label" for="setFuelEconomy">평균 연비 (km/L)</label>
-            <input type="number" id="setFuelEconomy" class="num-input" step="0.5">
-          </div>
-          <div>
-            <label class="setting-label" for="setLongRate">장거리 기준 단가 (원/km)</label>
+            <label class="setting-label" for="setLongRate">장거리 기준 단가 (원/km, 150km 초과 구간)</label>
             <input type="number" id="setLongRate" class="num-input" step="50">
           </div>
         </div>
@@ -1287,9 +1245,6 @@
           <button type="button" class="chip" data-val="excl">VAT 10% 별도</button>
         </div>
       </div>
-
-      <!-- Driver-Only Net Profit Breakdown -->
-      <div class="profit-card" id="drawerProfitCard"></div>
 
       <!-- Copy SMS/KakaoTalk Button -->
       <button type="button" class="btn btn-bronze" id="drawerCopyBtn" style="width:100%;">
@@ -1429,8 +1384,6 @@
       const KEY_OVERRIDES = 'kgi_callvan_overrides_v2';
 
       const DEFAULT_SETTINGS = {
-        fuelPrice: 1600,
-        fuelEconomy: 10.0,
         longRatePerKm: 1250,
         includeTag: false
       };
@@ -1501,13 +1454,6 @@
           : region.basePrice;
       }
 
-      function parseAvgMinutes(timeStr) {
-        const nums = String(timeStr).match(/\d+/g);
-        if (!nums || nums.length === 0) return 60;
-        if (nums.length === 1) return Number(nums[0]);
-        return Math.round((Number(nums[0]) + Number(nums[1])) / 2);
-      }
-
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -1550,19 +1496,6 @@
         ].filter(Boolean);
         if (settings.includeTag) lines.push('#콜밴예약안내');
         return lines.join('\n');
-      }
-
-      function calcNetProfit(finalPrice, distKm, tollOneWay, avgMin, isRoundTrip) {
-        // One-way booking requires driver round-trip (distKm * 2, toll * 2, avgMin * 2)
-        // Round-trip booking with passenger: 2 legs (same total km if waiting, or 2x round-trip if separate days; use 2 legs = distKm * 2 for same-day or conservatively distKm * 2 * 1.5 -> let's use clear round-trip km = distKm * 2 for one-way, distKm * 4 for roundtrip)
-        const mult = isRoundTrip ? 2 : 1;
-        const driveKm = distKm * 2 * mult;
-        const fuelCost = Math.round((driveKm / Math.max(3, settings.fuelEconomy)) * settings.fuelPrice);
-        const tollCost = tollOneWay * 2 * mult;
-        const net = finalPrice - fuelCost - tollCost;
-        const hours = Math.max(0.5, (avgMin * 2 * mult) / 60);
-        const perHour = Math.round(net / hours);
-        return { driveKm, fuelCost, tollCost, net, perHour };
       }
 
       /* =========================================================
@@ -1790,21 +1723,6 @@
           <span>편도톨비 <strong>${region.tollOneWay > 0 ? formatWon(region.tollOneWay) : '무료'}</strong></span>
         `;
         document.getElementById('drawerNote').textContent = region.note ? `참고: ${region.note}` : '';
-
-        // Net profit breakdown
-        const avgMin = parseAvgMinutes(region.timeMin);
-        const profit = calcNetProfit(calc.finalPrice, region.distKm, region.tollOneWay, avgMin, calc.isRT);
-        document.getElementById('drawerProfitCard').innerHTML = `
-          <div class="profit-head">
-            <span>기사 예상 순수익: 약 ${formatWon(profit.net)}</span>
-            <span>시간당 약 ${formatWon(profit.perHour)}</span>
-          </div>
-          <div class="profit-sub">
-            <span>총 주행 ${profit.driveKm}km</span>
-            <span>유류비 약 ${formatWon(profit.fuelCost)}</span>
-            <span>왕복 톨비 ${formatWon(profit.tollCost)}</span>
-          </div>
-        `;
       }
 
       document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
@@ -1920,40 +1838,20 @@
 
       function renderCalculator() {
         const km = Math.max(1, Number(calcState.km) || 1);
-        const min = Math.max(5, Number(calcState.min) || 10);
         const toll = Math.max(0, Number(calcState.toll) || 0);
         const isRT = calcState.tripType === 'roundtrip';
 
         const baseOneWay = computeCustomBasePrice(km, toll);
         const withOpts = baseOneWay + calcState.nightFee + calcState.stopFee;
         const standard = isRT ? round10k(withOpts * 2 * 0.95) : withOpts;
-        const discount = Math.max(isRT ? 90000 : 50000, round10k(standard * 0.9));
         const peak = round10k(standard * 1.1);
 
-        let activePrice = standard;
-        if (calcState.selectedTier === 'discount') activePrice = discount;
-        if (calcState.selectedTier === 'peak') activePrice = peak;
-
-        document.getElementById('tierDiscountPrice').textContent = formatWon(discount);
         document.getElementById('tierStandardPrice').textContent = formatWon(standard);
         document.getElementById('tierPeakPrice').textContent = formatWon(peak);
 
         document.querySelectorAll('#calcTierGrid .tier-card').forEach(c => {
           c.classList.toggle('active', c.dataset.tier === calcState.selectedTier);
         });
-
-        const profit = calcNetProfit(activePrice, km, toll, min, isRT);
-        document.getElementById('calcProfitCard').innerHTML = `
-          <div class="profit-head">
-            <span>예상 순수익: 약 ${formatWon(profit.net)}</span>
-            <span>시간당 약 ${formatWon(profit.perHour)}</span>
-          </div>
-          <div class="profit-sub">
-            <span>총 주행 ${profit.driveKm}km</span>
-            <span>유류비 약 ${formatWon(profit.fuelCost)}</span>
-            <span>왕복 톨비 ${formatWon(profit.tollCost)}</span>
-          </div>
-        `;
 
         // 2 closest homepage regions by distance
         const hpRegions = REGIONS.filter(r => r.isHomepage)
@@ -2023,11 +1921,9 @@
         const baseOneWay = computeCustomBasePrice(km, toll);
         const withOpts = baseOneWay + calcState.nightFee + calcState.stopFee;
         const standard = isRT ? round10k(withOpts * 2 * 0.95) : withOpts;
-        const discount = Math.max(isRT ? 90000 : 50000, round10k(standard * 0.9));
         const peak = round10k(standard * 1.1);
 
         let activePrice = standard;
-        if (calcState.selectedTier === 'discount') activePrice = discount;
         if (calcState.selectedTier === 'peak') activePrice = peak;
 
         const opts = [];
@@ -2049,8 +1945,6 @@
          8. TAB 3: Settings & Overrides
       ========================================================= */
       function renderSettingsTab() {
-        document.getElementById('setFuelPrice').value = settings.fuelPrice;
-        document.getElementById('setFuelEconomy').value = settings.fuelEconomy;
         document.getElementById('setLongRate').value = settings.longRatePerKm;
         document.getElementById('setIncludeTag').checked = !!settings.includeTag;
 
@@ -2089,8 +1983,6 @@
 
       document.getElementById('saveSettingsBtn').addEventListener('click', () => {
         settings = {
-          fuelPrice: Math.max(500, Number(document.getElementById('setFuelPrice').value) || DEFAULT_SETTINGS.fuelPrice),
-          fuelEconomy: Math.max(3, Number(document.getElementById('setFuelEconomy').value) || DEFAULT_SETTINGS.fuelEconomy),
           longRatePerKm: Math.max(500, Number(document.getElementById('setLongRate').value) || DEFAULT_SETTINGS.longRatePerKm),
           includeTag: document.getElementById('setIncludeTag').checked
         };
