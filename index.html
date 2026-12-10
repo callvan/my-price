@@ -722,10 +722,12 @@
     }
 
     .drawer-title {
-      font-size: 1.24rem;
+      font-size: clamp(1.05rem, 4.2vw, 1.24rem);
       font-weight: 900;
       color: var(--navy);
       letter-spacing: -0.02em;
+      line-height: 1.32;
+      word-break: keep-all;
     }
 
     .drawer-head-actions {
@@ -1814,7 +1816,7 @@
       /* =========================================================
          5-B. Nationwide 시·도 → 시·군·구 → 읍·면·동 데이터
       ========================================================= */
-      const KR_FILE = 'regions-kr.json?v=20261210';
+      const KR_FILE = 'regions-kr.json?v=20261210b';
       const SIDO_SHORT = {
         '서울특별시': '서울', '부산광역시': '부산', '대구광역시': '대구', '인천광역시': '인천',
         '전남광주통합특별시': '광주·전남', '대전광역시': '대전', '울산광역시': '울산', '세종특별자치시': '세종',
