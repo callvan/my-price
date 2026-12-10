@@ -1520,7 +1520,7 @@
         { id: 'gyeonggi-west', regionGroup: '서울·경기·인천', name: '경기 서부 (부천·광명·안산·시흥)', isHomepage: false, basePrice: 470000, distKm: 390, timeMin: '265~310분', tollOneWay: 21500, keywords: ['광명역', '부천시', '안산반월공단', '시화공단', '시흥배곧', '송산'], note: '반월·시화공단 및 부천·광명' },
         { id: 'gyeonggi-north', regionGroup: '서울·경기·인천', name: '경기 북부 (일산·파주·의정부·남양주)', isHomepage: false, basePrice: 500000, distKm: 418, timeMin: '285~330분', tollOneWay: 23000, keywords: ['고양시', '일산', '킨텍스', '파주', 'LG디스플레이파주', '운정신도시', '김포한강신도시', '의정부', '남양주다산', '구리', '양주', '포천'], note: '일산·파주·의정부 장거리' },
         { id: 'incheon-city', regionGroup: '서울·경기·인천', name: '인천 시내·송도·청라', isHomepage: false, basePrice: 490000, distKm: 408, timeMin: '275~320분', tollOneWay: 22600, keywords: ['송도국제도시', '송도컨벤시아', '청라국제도시', '부평', '구월동', '인천항', '남동공단'], note: '송도·청라·인천항 장거리' },
-        { id: 'incheon-airport', regionGroup: '서울·경기·인천', name: '인천국제공항 (1·2터미널)', isHomepage: false, basePrice: 530000, distKm: 435, timeMin: '295~345분', tollOneWay: 26800, keywords: ['인천공항', '영종도', '제1여객터미널', '제2여객터미널', '파라다이스시티', '인스파이어리조트'], note: '인천대교/영종대교 통행료 포함' },
+        { id: 'incheon-airport', regionGroup: '서울·경기·인천', name: '인천국제공항 (1·2터미널)', isHomepage: false, basePrice: 500000, distKm: 435, timeMin: '295~345분', tollOneWay: 26800, keywords: ['인천공항', '영종도', '제1여객터미널', '제2여객터미널', '파라다이스시티', '인스파이어리조트'], note: '인천대교/영종대교 통행료 포함' },
 
         // [강원권]
         { id: 'wonju', regionGroup: '강원', name: '원주·횡성', isHomepage: false, basePrice: 380000, distKm: 315, timeMin: '215~250분', tollOneWay: 17500, keywords: ['원주혁신도시', '원주기업도시', '원주역', '오크밸리', '횡성', '웰리힐리'], note: '중앙고속도로 남원주·원주IC' },
@@ -1547,12 +1547,12 @@
       /* =========================================================
          2. Persisted State (Settings, Favorites, Price Overrides)
       ========================================================= */
-      const KEY_SETTINGS = 'kgi_callvan_settings_v2';
+      const KEY_SETTINGS = 'kgi_callvan_settings_v3';
       const KEY_FAVS = 'kgi_callvan_favs_v2';
       const KEY_OVERRIDES = 'kgi_callvan_overrides_v2';
 
       const DEFAULT_SETTINGS = {
-        longRatePerKm: 1250,
+        longRatePerKm: 1030,
         includeTag: false
       };
 
@@ -2296,8 +2296,11 @@
           // 55km->10만, 85km->13만, 100km->15만, 125km->18만, 145km->19만
           raw = 34000 + km * 1050 + tollOneWay * 2;
         } else {
-          // Long distance (>150km): user setting longRatePerKm (default 1,250) + round-trip toll
-          raw = km * settings.longRatePerKm + tollOneWay * 2;
+          // Long distance (>150km): user setting longRatePerKm (default 1,030) + round-trip toll
+          // 인천공항 435km → 435×1,030 + 53,600 = 501,650 → 500,000원 (이용기준)
+          // 150km 구간 끝값을 하한으로 두어, 거리가 늘수록 요금이 떨어지는 역전을 막는다
+          const at150 = 34000 + 150 * 1050 + tollOneWay * 2;
+          raw = Math.max(at150, km * settings.longRatePerKm + tollOneWay * 2);
         }
         return Math.max(50000, round10k(raw));
       }
